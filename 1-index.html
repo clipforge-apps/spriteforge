@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="theme-color" content="#070a14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpriteForge Studio — مختبر السبرايت الشخصي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #070a14;
+      --bg-panel: #0d1324;
+      --bg-card: #121a30;
+      --border-subtle: rgba(57, 230, 255, 0.18);
+      --cyan: #39e6ff;
+      --amber: #ffb547;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg-obsidian);
+      color: #e6f1ff;
+      font-family: 'Cairo', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    .panel-glass {
+      background: linear-gradient(160deg, rgba(16, 23, 44, 0.94), rgba(9, 13, 26, 0.96));
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+    }
+
+    .checkerboard {
+      background-color: #1a2236;
+      background-image:
+        linear-gradient(45deg, #252f4a 25%, transparent 25%),
+        linear-gradient(-45deg, #252f4a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #252f4a 75%),
+        linear-gradient(-45deg, transparent 75%, #252f4a 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    .dungeon-bg {
+      background: radial-gradient(circle at 50% 35%, #1d2645 0%, #0b1021 70%, #05070f 100%);
+    }
+
+    canvas.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #070a14; }
+    ::-webkit-scrollbar-thumb { background: rgba(57, 230, 255, 0.28); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(57, 230, 255, 0.5); }
+
+    /* Range sliders */
+    input[type="range"] {
+      accent-color: #39e6ff;
+      cursor: pointer;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #39e6ff, #0ea5e9);
+      color: #04101d;
+      font-weight: 800;
+      transition: all 0.16s ease;
+    }
+    .btn-cyan:hover:not(:disabled) {
+      filter: brightness(1.1);
+      box-shadow: 0 0 20px rgba(57, 230, 255, 0.45);
+      transform: translateY(-1px);
+    }
+    .btn-cyan:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #ffb547, #f59e0b);
+      color: #1c1002;
+      font-weight: 800;
+      transition: all 0.16s ease;
+    }
+    .btn-amber:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 0 18px rgba(255, 181, 71, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #dce8ff;
+      transition: all 0.14s ease;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(57, 230, 255, 0.12);
+      border-color: rgba(57, 230, 255, 0.45);
+      color: #ffffff;
+    }
+
+    .frame-thumb.active {
+      border-color: #39e6ff !important;
+      box-shadow: 0 0 14px rgba(57, 230, 255, 0.45);
+    }
+
+    .spinner {
+      border: 3px solid rgba(57, 230, 255, 0.2);
+      border-top-color: #39e6ff;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR -->
+  <header class="sticky top-0 z-30 border-b border-cyan-500/20 bg-[#070a14]/95 backdrop-blur-md px-4 py-2.5">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-[0_0_16px_rgba(57,230,255,0.4)] text-[#04101d] font-black text-lg font-mono-tech">
+          SF
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-black tracking-wide text-white">SpriteForge Studio</h1>
+            <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">PERSONAL EDITION</span>
+          </div>
+          <p class="text-[11px] text-slate-400">مختبر السبرايت الشخصي — توليد، تفريغ، تقطيع، تعديل بيكسل وتصدير Godot 4</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnLoadDemo" class="btn-amber px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+          <span>🎮</span><span>تحميل شيت تجريبي (Demo)</span>
+        </button>
+        <label class="btn-ghost px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer">
+          <span>📁</span><span>رفع صورة (أو Ctrl+V)</span>
+          <input id="fileImportSheet" type="file" accept="image/*" class="hidden" />
+        </label>
+        <button id="btnOpenSettings" class="btn-ghost px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+          <span>⚙️</span><span>إعدادات API</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- COLUMN 1 (RIGHT IN RTL): AI GENERATOR & PROMPT ENGINEER (4 cols) -->
+    <section class="lg:col-span-4 flex flex-col gap-4">
+      <div class="panel-glass p-4 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between border-b border-cyan-500/15 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-cyan-400 text-lg">✨</span>
+            <h2 class="font-extrabold text-sm sm:text-base text-white">1. مولّد السبرايت بالذكاء الاصطناعي</h2>
+          </div>
+          <span class="text-[10px] font-mono-tech text-cyan-300/80">GEMINI 3.1 IMAGE</span>
+        </div>
+
+        <!-- Character / Monster Prompt -->
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">وصف الشخصية أو الوحش (عربي أو إنجليزي)</label>
+          <textarea id="inpUserPrompt" rows="3" placeholder="مثال: آدم محارب بجاكيت داكن وساعة زرقاء متوهجة، أو وحش صخري عملاق TITAN بقرنين وشقوق طاقة زرقاء..."
+            class="w-full rounded-xl bg-[#070a14] border border-cyan-500/25 focus:border-cyan-400 focus:outline-none p-2.5 text-xs sm:text-sm text-white placeholder-slate-500 resize-none"></textarea>
+        </div>
+
+        <!-- Style & Animation Preset -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">الستايل (Art Style)</label>
+            <select id="selStyle" class="w-full rounded-xl bg-[#070a14] border border-white/15 focus:border-cyan-400 focus:outline-none p-2 text-xs text-white">
+              <option value="32-Bit HD Anime Pixel Art">32-Bit HD Anime Pixel Art</option>
+              <option value="16-Bit Retro Pixel Art">16-Bit Retro Pixel Art</option>
+              <option value="Stickman Shadow Warrior">Stickman Shadow Warrior</option>
+              <option value="Dark Fantasy Boss">Dark Fantasy Boss</option>
+              <option value="Chibi Pixel Art">Chibi Pixel Art</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">نوع الحركة (Animation)</label>
+            <select id="selAnimPreset" class="w-full rounded-xl bg-[#070a14] border border-white/15 focus:border-cyan-400 focus:outline-none p-2 text-xs text-white">
+              <option value="idle" data-frames="4">Idle — وقوف وتنفس (4)</option>
+              <option value="run" data-frames="6" selected>Run Cycle — جري (6)</option>
+              <option value="attack" data-frames="6">Melee Attack Combo — هجوم (6)</option>
+              <option value="jump_dash" data-frames="4">Jump & Dash — قفز ومراوغة (4)</option>
+              <option value="special" data-frames="4">Special Skill — قدرة خاصة (4)</option>
+              <option value="hurt_death" data-frames="4">Hurt & Death — تضرر وموت (4)</option>
+              <option value="props" data-frames="6">Props & VFX — عناصر ومؤثرات (6)</option>
+              <option value="custom" data-frames="4">Custom — مخصص</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Frame Count & Facing -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">عدد الفريمات (Frames)</label>
+            <div class="grid grid-cols-4 gap-1" id="frameCountBtns">
+              <button type="button" data-n="2" class="fc-btn btn-ghost py-1.5 rounded-lg text-xs font-mono-tech">2</button>
+              <button type="button" data-n="4" class="fc-btn btn-ghost py-1.5 rounded-lg text-xs font-mono-tech">4</button>
+              <button type="button" data-n="6" class="fc-btn btn-ghost py-1.5 rounded-lg text-xs font-mono-tech border-cyan-400 bg-cyan-500/20 text-cyan-200">6</button>
+              <button type="button" data-n="8" class="fc-btn btn-ghost py-1.5 rounded-lg text-xs font-mono-tech">8</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">اتجاه الشخصية (Facing)</label>
+            <select id="selFacing" class="w-full rounded-xl bg-[#070a14] border border-white/15 focus:border-cyan-400 focus:outline-none p-2 text-xs text-white">
+              <option value="right">يمين — Facing Right</option>
+              <option value="left">يسار — Facing Left</option>
+              <option value="front">أمام — Front View</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Reference Image Upload (Character Consistency) -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] font-bold text-slate-400">صورة مرجعية لتثبيت شكل الشخصية (اختياري)</label>
+            <button id="btnClearRef" class="hidden text-[11px] text-rose-400 hover:underline">حذف المرجع ✕</button>
+          </div>
+          <div id="refDropZone" class="rounded-xl border border-dashed border-cyan-500/35 bg-[#070a14]/80 p-2.5 flex items-center gap-3 cursor-pointer hover:border-cyan-400 transition">
+            <img id="refPreviewImg" class="hidden w-12 h-12 rounded-lg object-contain bg-slate-900 border border-white/15" alt="ref" />
+            <div id="refPlaceholder" class="w-12 h-12 rounded-lg bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center text-lg shrink-0">🖼️</div>
+            <div class="text-xs text-slate-300 leading-snug">
+              <div class="font-bold text-cyan-200">اسحب صورة شخصيتك هنا أو اضغط للرفع</div>
+              <div class="text-[11px] text-slate-400">تُرسل مع البرومبت للحفاظ على نفس الملابس والألوان بين الحركات</div>
+            </div>
+            <input id="fileRefImg" type="file" accept="image/*" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Expandable Engineered Technical Prompt -->
+        <div class="rounded-xl bg-[#070a14] border border-white/10 p-2.5">
+          <div class="flex items-center justify-between">
+            <button id="btnTogglePrompt" type="button" class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+              <span>🛠️ هندسة البرومبت التقني التلقائي</span>
+              <span id="promptChevron" class="font-mono-tech">▼</span>
+            </button>
+            <button id="btnCopyPrompt" type="button" class="btn-ghost px-2 py-0.5 rounded-lg text-[10px]">📋 نسخ البرومبت</button>
+          </div>
+          <div id="promptEngineerBox" class="hidden mt-2">
+            <textarea id="txtEngineeredPrompt" rows="5" class="w-full rounded-lg bg-[#0b1020] border border-white/10 p-2 text-[11px] font-mono-tech text-cyan-100 focus:outline-none focus:border-cyan-400"></textarea>
+            <div class="flex justify-between items-center mt-1">
+              <span class="text-[10px] text-slate-400">يمكنك تعديله يدوياً قبل التوليد</span>
+              <button id="btnResetPrompt" type="button" class="text-[10px] text-cyan-400 hover:underline">إعادة بناء تلقائي</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="btnGenerateAI" type="button" class="btn-cyan w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+          <span id="genSpinner" class="spinner hidden"></span>
+          <span id="genBtnText">⚡ توليد السبرايت شيت الآن</span>
+        </button>
+      </div>
+
+      <!-- MULTI-ANIMATION CHARACTER PACKER -->
+      <div class="panel-glass p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-cyan-500/15 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-amber-400 text-lg">📦</span>
+            <h2 class="font-extrabold text-sm text-white">5. حزمة الشخصية (Master Packer)</h2>
+          </div>
+          <span id="packCountBadge" class="text-[11px] font-mono-tech px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">0 ANIMS</span>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="inpAnimName" type="text" value="run" placeholder="اسم الحركة (idle, run, attack...)"
+            class="flex-1 rounded-xl bg-[#070a14] border border-white/15 px-3 py-1.5 text-xs font-mono-tech text-white focus:border-cyan-400 focus:outline-none" />
+          <button id="btnAddToPack" type="button" class="btn-amber px-3 py-1.5 rounded-xl text-xs whitespace-nowrap">
+            + إضافة للحزمة
+          </button>
+        </div>
+
+        <div id="packList" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto text-xs">
+          <div class="text-slate-500 text-center py-3 border border-dashed border-white/10 rounded-xl">
+            أضف الحركات هنا لتجميعها في Master Sprite Sheet واحد أو صدّر الحركة الحالية مباشرة
+          </div>
+        </div>
+
+        <!-- 1-CLICK EXPORTS -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btnExpPng" type="button" class="btn-ghost py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <span>🖼️</span><span>PNG شفاف</span>
+          </button>
+          <button id="btnExpGodot" type="button" class="btn-ghost py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <span>🤖</span><span>Godot .tres</span>
+          </button>
+          <button id="btnExpJson" type="button" class="btn-ghost py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <span>📄</span><span>Manifest .json</span>
+          </button>
+          <button id="btnExpZip" type="button" class="btn-cyan py-2 px-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5">
+            <span>📦</span><span>تحميل ZIP كامل</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 2 (CENTER/LEFT IN RTL): SLICER + LIVE PREVIEW + FILMSTRIP (8 cols) -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- TOP ROW: SOURCE SLICER + LIVE ANIMATION PREVIEW -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+        <!-- SOURCE CANVAS & SLICER CONTROLS (7 cols) -->
+        <div class="xl:col-span-7 panel-glass p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/15 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-cyan-400">✂️</span>
+              <h2 class="font-extrabold text-sm text-white">2. تفريغ الخلفية والتقطيع الذكي</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnEyedropBg" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1" title="اختر لون الخلفية من الصورة">
+                <span>🧪</span><span>قطّارة الخلفية</span>
+              </button>
+              <input id="inpBgColor" type="color" value="#ffffff" class="w-7 h-7 rounded-lg bg-transparent border border-white/20 cursor-pointer" title="لون الخلفية المراد إزالتها" />
+            </div>
+          </div>
+
+          <!-- Source Image Preview with Bounding Box Overlay -->
+          <div id="sourceDropWrap" class="relative w-full h-56 sm:h-64 rounded-xl checkerboard border border-white/10 overflow-hidden flex items-center justify-center">
+            <canvas id="sourceCanvas" class="max-w-full max-h-full object-contain pixelated cursor-crosshair"></canvas>
+            <div id="sourceEmptyHint" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-[#070a14]/70">
+              <div class="text-3xl mb-2">🎨</div>
+              <div class="text-sm font-bold text-slate-200">ولّد سبرايت شيت، ارفع صورة، أو اضغط <span class="font-mono-tech text-cyan-300">Ctrl+V</span></div>
+              <div class="text-xs text-slate-400 mt-1">أو جرّب زر «تحميل شيت تجريبي» في الأعلى فوراً</div>
+            </div>
+          </div>
+
+          <!-- Background Removal & Slicer Settings -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <!-- BG Removal -->
+            <div class="rounded-xl bg-[#070a14]/80 border border-white/10 p-3 flex flex-col gap-2">
+              <div class="font-bold text-cyan-300 text-[11px] font-mono-tech">BG REMOVAL & DEFRINGE</div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-300">حساسية التفريغ: <b id="lblTol" class="font-mono-tech text-cyan-300">34</b></span>
+                <input id="rngTol" type="range" min="5" max="90" value="34" class="w-28" />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-300">إزالة الحواف (Defringe): <b id="lblDefringe" class="font-mono-tech text-cyan-300">1px</b></span>
+                <input id="rngDefringe" type="range" min="0" max="3" value="1" class="w-28" />
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+                <input id="chkInnerHoles" type="checkbox" checked class="accent-cyan-400 w-3.5 h-3.5" />
+                <span>إزالة الفراغات البيضاء الداخلية (بين الأرجل/الأذرع)</span>
+              </label>
+            </div>
+
+            <!-- Slicing & Post-Process -->
+            <div class="rounded-xl bg-[#070a14]/80 border border-white/10 p-3 flex flex-col gap-2">
+              <div class="font-bold text-amber-300 text-[11px] font-mono-tech">SLICER & POST-PROCESS</div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnModeAuto" type="button" class="flex-1 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 border border-cyan-400 text-cyan-200">ذكي (Auto)</button>
+                <button id="btnModeGrid" type="button" class="flex-1 py-1 rounded-lg text-[11px] font-bold btn-ghost">شبكة (Grid)</button>
+              </div>
+              <div id="gridControls" class="hidden grid-cols-2 gap-2">
+                <label class="flex items-center justify-between bg-[#0d1324] px-2 py-1 rounded-lg">
+                  <span>أعمدة:</span>
+                  <input id="inpGridCols" type="number" min="1" max="16" value="6" class="w-11 bg-transparent text-center font-mono-tech text-cyan-300 focus:outline-none" />
+                </label>
+                <label class="flex items-center justify-between bg-[#0d1324] px-2 py-1 rounded-lg">
+                  <span>صفوف:</span>
+                  <input id="inpGridRows" type="number" min="1" max="8" value="1" class="w-11 bg-transparent text-center font-mono-tech text-cyan-300 focus:outline-none" />
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="selCellSize" class="rounded-lg bg-[#0d1324] border border-white/15 px-2 py-1 text-[11px] font-mono-tech text-white">
+                  <option value="48">48×48</option>
+                  <option value="64">64×64</option>
+                  <option value="96">96×96</option>
+                  <option value="128" selected>128×128</option>
+                  <option value="160">160×160</option>
+                  <option value="224">224×224</option>
+                </select>
+                <select id="selAlign" class="rounded-lg bg-[#0d1324] border border-white/15 px-2 py-1 text-[11px] text-white">
+                  <option value="ground" selected>محاذاة الأقدام</option>
+                  <option value="center">توسيط كامل</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra Post-Processing Toggles -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-300">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="chkPixelScale" type="checkbox" checked class="accent-cyan-400" />
+                <span>Nearest-Neighbor</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="chkOutline" type="checkbox" class="accent-cyan-400" />
+                <span>حدود سوداء 1px</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input id="chkFlipH" type="checkbox" class="accent-cyan-400" />
+                <span>قلب أفقي</span>
+              </label>
+              <div class="flex items-center gap-1">
+                <span>الألوان:</span>
+                <select id="selPalette" class="rounded-md bg-[#070a14] border border-white/15 px-1.5 py-0.5 font-mono-tech text-[11px] text-cyan-200">
+                  <option value="0">الأصلية</option>
+                  <option value="16">16 لون</option>
+                  <option value="32">32 لون</option>
+                  <option value="64">64 لون</option>
+                </select>
+              </div>
+            </div>
+            <button id="btnReprocess" type="button" class="btn-ghost px-3 py-1 rounded-lg text-[11px] font-bold text-cyan-300">
+              🔄 إعادة المعالجة
+            </button>
+          </div>
+        </div>
+
+        <!-- LIVE ANIMATION PREVIEWER (5 cols) -->
+        <div class="xl:col-span-5 panel-glass p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b border-cyan-500/15 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-amber-400">🎬</span>
+              <h2 class="font-extrabold text-sm text-white">3. المعاينة الحية للأنيميشن</h2>
+            </div>
+            <div class="flex items-center gap-1" id="bgSwitchBtns">
+              <button type="button" data-bg="dungeon" class="bg-sw w-5 h-5 rounded-md dungeon-bg border border-cyan-400" title="خلفية داكنة"></button>
+              <button type="button" data-bg="checker" class="bg-sw w-5 h-5 rounded-md checkerboard border border-white/25" title="شفاف"></button>
+              <button type="button" data-bg="black" class="bg-sw w-5 h-5 rounded-md bg-black border border-white/25" title="أسود"></button>
+              <button type="button" data-bg="white" class="bg-sw w-5 h-5 rounded-md bg-white border border-white/25" title="أبيض"></button>
+            </div>
+          </div>
+
+          <!-- Preview Canvas Stage -->
+          <div id="previewStage" class="relative w-full h-56 sm:h-64 rounded-xl dungeon-bg border border-white/10 flex items-center justify-center overflow-hidden">
+            <canvas id="previewCanvas" class="pixelated"></canvas>
+            <div id="previewFrameBadge" class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/65 text-[11px] font-mono-tech text-cyan-300">
+              0 / 0
+            </div>
+            <button id="btnOpenPixelEditor" type="button" class="absolute bottom-2 left-2 btn-amber px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1">
+              <span>✏️</span><span>تعديل الفريم (Pixel Editor)</span>
+            </button>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="flex flex-col gap-2.5 text-xs">
+            <div class="flex items-center justify-center gap-2">
+              <button id="btnPrevFrame" type="button" class="btn-ghost px-3 py-1.5 rounded-lg font-mono-tech">⏮</button>
+              <button id="btnPlayPause" type="button" class="btn-cyan px-5 py-1.5 rounded-lg text-xs">⏸ إيقاف</button>
+              <button id="btnNextFrame" type="button" class="btn-ghost px-3 py-1.5 rounded-lg font-mono-tech">⏭</button>
+              <button id="btnPingPong" type="button" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px]" title="تكرار عادي أو ذهاب وإياب">🔁 Loop</button>
+              <button id="btnOnion" type="button" class="btn-ghost px-2.5 py-1.5 rounded-lg text-[11px]" title="إظهار شبح الفريم السابق">🧅</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 bg-[#070a14]/80 rounded-xl p-2.5 border border-white/10">
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-400">السرعة (FPS)</span>
+                  <b id="lblFps" class="font-mono-tech text-cyan-300">10</b>
+                </div>
+                <input id="rngFps" type="range" min="1" max="24" value="10" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-slate-400">التكبير (Zoom)</span>
+                  <b id="lblZoom" class="font-mono-tech text-amber-300">1.5x</b>
+                </div>
+                <input id="rngZoom" type="range" min="1" max="4" step="0.25" value="1.5" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM ROW: FILMSTRIP & PER-FRAME FINE-TUNING -->
+      <div class="panel-glass p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-500/15 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-cyan-400">🎞️</span>
+            <h2 class="font-extrabold text-sm text-white">شريط الفريمات وضبط المحاذاة (<span id="lblTotalFrames" class="font-mono-tech text-cyan-300">0</span>)</h2>
+          </div>
+
+          <!-- Per-Frame Controls -->
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-slate-400 ml-1">إزاحة الفريم:</span>
+            <button data-dx="-4" data-dy="0" class="nudge-btn btn-ghost px-1.5 py-1 rounded font-mono-tech">X-4</button>
+            <button data-dx="-1" data-dy="0" class="nudge-btn btn-ghost px-1.5 py-1 rounded font-mono-tech">X-1</button>
+            <button data-dx="1" data-dy="0" class="nudge-btn btn-ghost px-1.5 py-1 rounded font-mono-tech">X+1</button>
+            <button data-dx="4" data-dy="0" class="nudge-btn btn-ghost px-1.5 py-1 rounded font-mono-tech">X+4</button>
+            <button data-dx="0" data-dy="-1" class="nudge-btn btn-ghost px-1.5 py-1 rounded font-mono-tech">Y-1</button>
+            <button data-dx="0" data-dy="1" class="nudge-btn btn-ghost px-1.5 py-1 rounded font-mono-tech">Y+1</button>
+            <span class="mx-1 text-white/20">|</span>
+            <button id="btnMoveFrameRight" class="btn-ghost px-2 py-1 rounded" title="تحريك لليمين">▶</button>
+            <button id="btnMoveFrameLeft" class="btn-ghost px-2 py-1 rounded" title="تحريك لليسار">◀</button>
+            <button id="btnDupFrame" class="btn-ghost px-2 py-1 rounded" title="تكرار الفريم">📋</button>
+            <button id="btnDelFrame" class="btn-ghost px-2 py-1 rounded text-rose-400 hover:border-rose-400" title="حذف الفريم">🗑️</button>
+          </div>
+        </div>
+
+        <div id="filmstrip" class="flex items-center gap-2.5 overflow-x-auto pb-2 min-h-[104px]">
+          <div class="text-xs text-slate-500 mx-auto">لا توجد فريمات مستخرجة بعد</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MINI PIXEL EDITOR MODAL -->
+  <div id="pixelEditorModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-3">
+    <div class="panel-glass w-full max-w-3xl p-4 flex flex-col gap-3 max-h-[94vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-cyan-500/20 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400 text-lg">✏️</span>
+          <h3 class="font-extrabold text-sm sm:text-base text-white">محرر البيكسل السريع — الفريم <span id="peFrameNum" class="font-mono-tech text-cyan-300">#1</span></h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnPeSave" class="btn-cyan px-3.5 py-1.5 rounded-xl text-xs">💾 حفظ التعديلات</button>
+          <button id="btnPeClose" class="btn-ghost px-3 py-1.5 rounded-xl text-xs">✕ إغلاق</button>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#070a14] p-2.5 rounded-xl border border-white/10 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-tool="pencil" class="pe-tool btn-ghost px-2.5 py-1.5 rounded-lg border-cyan-400 bg-cyan-500/20 text-cyan-200">✏️ قلم</button>
+          <button data-tool="eraser" class="pe-tool btn-ghost px-2.5 py-1.5 rounded-lg">🧽 ممحاة</button>
+          <button data-tool="wand" class="pe-tool btn-ghost px-2.5 py-1.5 rounded-lg">🪄 مسح سحري</button>
+          <button data-tool="picker" class="pe-tool btn-ghost px-2.5 py-1.5 rounded-lg">🧪 قطّارة</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input id="peColor" type="color" value="#39e6ff" class="w-7 h-7 rounded bg-transparent border border-white/25 cursor-pointer" />
+          <label class="flex items-center gap-1">
+            <span class="text-slate-400">الحجم:</span>
+            <select id="peBrush" class="bg-[#0d1324] border border-white/15 rounded px-1.5 py-1 font-mono-tech text-cyan-300">
+              <option value="1">1px</option>
+              <option value="2">2px</option>
+              <option value="3">3px</option>
+              <option value="4">4px</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer text-slate-300">
+            <input id="peOnion" type="checkbox" checked class="accent-cyan-400" />
+            <span>🧅 شبح السابق</span>
+          </label>
+          <button id="btnPeUndo" class="btn-ghost px-2 py-1 rounded-lg">↩️</button>
+          <button id="btnPeRedo" class="btn-ghost px-2 py-1 rounded-lg">↪️</button>
+        </div>
+      </div>
+
+      <!-- Zoomed Editor Canvas -->
+      <div class="w-full h-[380px] sm:h-[440px] checkerboard rounded-xl border border-white/15 flex items-center justify-center overflow-hidden relative">
+        <canvas id="peCanvas" class="pixelated cursor-crosshair shadow-2xl border border-cyan-400/30"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (OPTIONAL STANDALONE API KEY) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="panel-glass w-full max-w-md p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-cyan-500/20 pb-2.5">
+        <h3 class="font-extrabold text-base text-white">⚙️ إعدادات مفتاح Gemini API</h3>
+        <button id="btnCloseSettings" class="btn-ghost px-2.5 py-1 rounded-lg text-xs">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        التوليد بالذكاء الاصطناعي يحتاج مفتاحاً مجانياً من aistudio.google.com (Get API key). ضعه هنا مرة واحدة، يُحفظ في متصفحك فقط ولا يُرسل لأي مكان غير Google. كل الأدوات الأخرى (رفع صورة، تقطيع، معاينة، محرر بيكسل، تصدير) تعمل بدون مفتاح. مفتاح <span class="font-mono-tech text-cyan-300">Google AI Studio</span> الخاص بك هنا (يُحفظ في متصفحك فقط).
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">Gemini API Key (اختياري)</label>
+        <input id="inpApiKey" type="password" placeholder="AIzaSy..." class="w-full rounded-xl bg-[#070a14] border border-white/15 px-3 py-2 text-xs font-mono-tech text-white focus:border-cyan-400 focus:outline-none" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnClearApiKey" class="btn-ghost px-3 py-1.5 rounded-xl text-xs text-rose-300">مسح المفتاح</button>
+        <button id="btnSaveApiKey" class="btn-cyan px-4 py-1.5 rounded-xl text-xs">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-4 py-2.5 rounded-xl bg-[#0d1324]/95 border border-cyan-400/50 shadow-[0_0_24px_rgba(57,230,255,0.3)] text-xs sm:text-sm font-bold text-white">
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =========================================================================
+       1. APPLICATION STATE
+    ========================================================================= */
+    const State = {
+      frameCount: 6,
+      sliceMode: 'auto', // 'auto' | 'grid'
+      eyedropperActive: false,
+      sourceImg: null,       // HTMLImageElement or HTMLCanvasElement
+      cleanCanvas: null,     // Background-removed full image canvas
+      boxes: [],             // Detected or grid bounding boxes [{x,y,w,h}]
+      frames: [],            // Processed frames [{canvas, dx, dy}]
+      selectedFrame: 0,
+      playing: true,
+      pingPong: false,
+      onionSkin: false,
+      playDir: 1,
+      fps: 10,
+      zoom: 1.5,
+      previewBg: 'dungeon',
+      refImageBase64: null,
+      refImageMime: 'image/png',
+      pack: [],              // [{name, fps, cellSize, frames:[HTMLCanvasElement]}]
+      customPromptEdited: false,
+      // Pixel editor state
+      peTool: 'pencil',
+      peUndo: [],
+      peRedo: [],
+      peDrawing: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    /* =========================================================================
+       2. TOAST & HELPERS
+    ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const t = $('toast');
+      t.textContent = msg;
+      t.style.borderColor = type === 'error' ? 'rgba(244,63,94,0.75)' : type === 'success' ? 'rgba(52,211,153,0.75)' : 'rgba(57,230,255,0.6)';
+      t.classList.remove('opacity-0', 'translate-y-2');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-2');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [255, 255, 255];
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function createCanvas(w, h) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      return c;
+    }
+
+    /* =========================================================================
+       3. AUTOMATIC SPRITE-SHEET PROMPT ENGINEER
+    ========================================================================= */
+    const ANIM_DESCRIPTIONS = {
+      idle: 'combat idle breathing animation cycle (subtle torso bounce, arms ready, flowing hair/cloth)',
+      run: 'dynamic side-scrolling running cycle (full stride progression, leaning forward, arms pumping)',
+      attack: 'fast melee attack combo sequence (anticipation wind-up, wide glowing slash arc, follow-through recovery)',
+      jump_dash: 'jump ascent, mid-air pose, high-speed forward dash with motion lines, and landing crouch',
+      special: 'epic special skill animation (power charge-up, energy burst release, ground impact shockwave)',
+      hurt_death: 'hit recoil stagger, falling to knees, and collapsing defeated on the ground',
+      props: 'distinct game props, items, glowing portal, chest, energy orbs, and impact VFX icons',
+      custom: 'smooth game animation sequence'
+    };
+
+    function buildEngineeredPrompt() {
+      const userDesc = $('inpUserPrompt').value.trim() || 'cyberpunk anime warrior in dark hoodie with glowing cyan wrist device';
+      const style = $('selStyle').value;
+      const preset = $('selAnimPreset').value;
+      const facing = $('selFacing').value;
+      const n = State.frameCount;
+      const animDesc = ANIM_DESCRIPTIONS[preset] || ANIM_DESCRIPTIONS.custom;
+      const faceTxt = facing === 'front' ? 'front-facing view' : `strict side-view facing ${facing}`;
+      const refNote = State.refImageBase64
+        ? 'Strictly match the exact character design, outfit, colors, and proportions from the attached reference image. '
+        : '';
+
+      return [
+        `${style} 2D game sprite sheet.`,
+        `${refNote}Subject: ${userDesc}.`,
+        `Layout: ONE single horizontal row of exactly ${n} evenly spaced animation frames showing a ${animDesc}.`,
+        `Orientation: ${faceTxt}, consistent character scale and height across all ${n} frames, feet aligned on the exact same invisible horizontal ground baseline.`,
+        `Rendering: crisp dark 1px pixel outlines, rich multi-tone pixel shading, clean silhouettes, vibrant accents.`,
+        `STRICT RULES: solid pure white (#FFFFFF) background ONLY. NO grid lines, NO borders, NO floor shadows, NO ground plane, NO text, NO numbers, NO UI.`
+      ].join(' ');
+    }
+
+    function syncPromptBox(force = false) {
+      if (!State.customPromptEdited || force) {
+        $('txtEngineeredPrompt').value = buildEngineeredPrompt();
+      }
+    }
+
+    /* =========================================================================
+       4. GEMINI API IMAGE GENERATION (WITH EXPONENTIAL BACKOFF)
+    ========================================================================= */
+    async function generateWithGemini() {
+      const promptText = $('txtEngineeredPrompt').value.trim() || buildEngineeredPrompt();
+      const storedKey = localStorage.getItem('spriteforge_gemini_key') || '';
+      const apiKey = storedKey;
+      if (!apiKey) { showToast('ضع مفتاح Gemini API أولاً من زر الإعدادات (مجاني من aistudio.google.com)', 'error'); $('inpApiKey').value=''; $('settingsModal').classList.remove('hidden'); $('settingsModal').classList.add('flex'); return; }
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+
+      const parts = [{ text: promptText }];
+      if (State.refImageBase64) {
+        parts.push({
+          inlineData: {
+            mimeType: State.refImageMime || 'image/png',
+            data: State.refImageBase64
+          }
+        });
+      }
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseModalities: ['IMAGE'],
+          imageConfig: { aspectRatio: '16:9' }
+        }
+      };
+
+      const btn = $('btnGenerateAI');
+      const sp = $('genSpinner');
+      const txt = $('genBtnText');
+      btn.disabled = true;
+      sp.classList.remove('hidden');
+      txt.textContent = 'جاري توليد السبرايت شيت...';
+
+      const delays = [1000, 2000, 4000];
+      let lastErr = null;
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            throw new Error(errData?.error?.message || `HTTP ${resp.status}`);
+          }
+
+          const result = await resp.json();
+          const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+          if (!imgPart?.inlineData?.data) {
+            throw new Error('لم يُرجع الموديل صورة. جرّب تعديل الوصف.');
+          }
+
+          const mime = imgPart.inlineData.mimeType || 'image/png';
+          const dataUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
+
+          await loadSourceFromUrl(dataUrl);
+          $('inpAnimName').value = $('selAnimPreset').value;
+          showToast('تم توليد السبرايت شيت وتقطيعه بنجاح!', 'success');
+          btn.disabled = false;
+          sp.classList.add('hidden');
+          txt.textContent = '⚡ توليد السبرايت شيت الآن';
+          return;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+
+      btn.disabled = false;
+      sp.classList.add('hidden');
+      txt.textContent = '⚡ توليد السبرايت شيت الآن';
+      showToast('تعذر التوليد: ' + (lastErr?.message || 'تحقق من الاتصال أو مفتاح API'), 'error');
+    }
+
+    /* =========================================================================
+       5. IMAGE LOADING + BUILT-IN DEMO PIXEL-ART SPRITE SHEET
+    ========================================================================= */
+    function loadSourceFromUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          State.sourceImg = img;
+          $('sourceEmptyHint').classList.add('hidden');
+          processPipeline();
+          resolve();
+        };
+        img.onerror = () => reject(new Error('فشل تحميل الصورة'));
+        img.src = url;
+      });
+    }
+
+    function generateDemoSpriteSheet() {
+      // Creates a crisp 6-frame pixel-art warrior run cycle on pure white background
+      const cols = 6, fw = 64, fh = 64;
+      const c = createCanvas(cols * fw, fh);
+      const g = c.getContext('2d');
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, c.width, c.height);
+
+      const legAngles = [
+        [-8, 8], [-4, 4], [2, -6], [8, -8], [4, -3], [-3, 6]
+      ];
+      const bobY = [0, -2, -3, 0, -2, -1];
+
+      for (let i = 0; i < cols; i++) {
+        const ox = i * fw + 32;
+        const oy = 56 + bobY[i];
+        const [l1, l2] = legAngles[i];
+
+        const px = (x, y, w, h, col) => {
+          g.fillStyle = col;
+          g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        };
+
+        // Flowing cyan scarf
+        px(ox - 16 - (i % 2) * 2, oy - 34 + (i % 3), 12, 4, '#0891b2');
+        px(ox - 14, oy - 35, 10, 3, '#39e6ff');
+
+        // Back leg
+        px(ox - 3 + l2, oy - 16, 6, 14, '#0f172a');
+        px(ox - 3 + l2, oy - 4, 8, 4, '#5c3a21');
+
+        // Front leg
+        px(ox - 2 + l1, oy - 16, 6, 14, '#1e293b');
+        px(ox - 2 + l1, oy - 4, 8, 4, '#7c4d2b');
+
+        // Torso (dark jacket + cyan core)
+        px(ox - 8, oy - 34, 16, 19, '#0f172a');
+        px(ox - 6, oy - 32, 12, 15, '#1e293b');
+        px(ox + 2, oy - 30, 4, 12, '#334155');
+
+        // Head + spiky hair + face
+        px(ox - 7, oy - 48, 14, 13, '#0f172a'); // hair outline
+        px(ox - 6, oy - 46, 12, 10, '#3b2416'); // dark brown hair
+        px(ox - 1, oy - 42, 8, 7, '#f6c79c');   // face
+        px(ox + 3, oy - 40, 2, 2, '#0284c7');   // glowing eye
+
+        // Front arm + NANO12 cyan watch
+        const armX = ox + 4 - Math.round(l1 * 0.6);
+        px(armX, oy - 30, 10, 5, '#1e293b');
+        px(armX + 6, oy - 30, 3, 5, '#39e6ff'); // glowing watch
+        px(armX + 9, oy - 29, 3, 4, '#f6c79c'); // hand
+
+        // Floating energy spark near feet on stride frames
+        if (i === 0 || i === 3) {
+          px(ox - 14, oy - 4, 3, 2, '#39e6ff');
+          px(ox - 18, oy - 7, 2, 2, '#a5f3fc');
+        }
+      }
+
+      // Upscale 3x crisp so it mimics an HD generated sprite sheet
+      const hd = createCanvas(c.width * 3, c.height * 3);
+      const hg = hd.getContext('2d');
+      hg.imageSmoothingEnabled = false;
+      hg.drawImage(c, 0, 0, hd.width, hd.height);
+
+      State.sourceImg = hd;
+      $('sourceEmptyHint').classList.add('hidden');
+      State.frameCount = 6;
+      $('inpGridCols').value = 6;
+      $('inpGridRows').value = 1;
+      $('inpAnimName').value = 'demo_run';
+      processPipeline();
+      showToast('تم تحميل الشيت التجريبي — جرّب التفريغ والتقطيع ومحرر البيكسل!', 'success');
+    }
+
+    /* =========================================================================
+       6. SMART BACKGROUND REMOVER + CONNECTED-COMPONENT AUTO-SLICER
+    ========================================================================= */
+    function removeBackground(srcCanvas) {
+      const w = srcCanvas.width, h = srcCanvas.height;
+      const out = createCanvas(w, h);
+      const g = out.getContext('2d');
+      g.drawImage(srcCanvas, 0, 0);
+      const imgData = g.getImageData(0, 0, w, h);
+      const d = imgData.data;
+
+      const [tr, tg, tb] = hexToRgb($('inpBgColor').value);
+      const tol = parseInt($('rngTol').value, 10);
+      const tolSq = tol * tol * 3;
+      const removeInner = $('chkInnerHoles').checked;
+      const defringe = parseInt($('rngDefringe').value, 10);
+
+      const isBg = (idx) => {
+        if (d[idx + 3] < 20) return true;
+        const dr = d[idx] - tr, dg = d[idx + 1] - tg, db = d[idx + 2] - tb;
+        return (dr * dr + dg * dg + db * db) <= tolSq;
+      };
+
+      // 1. Corner-seeded BFS Flood Fill
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      const trySeed = (x, y) => {
+        const p = y * w + x;
+        if (!visited[p] && isBg(p * 4)) {
+          visited[p] = 1;
+          queue[tail++] = p;
+        }
+      };
+
+      for (let x = 0; x < w; x++) { trySeed(x, 0); trySeed(x, h - 1); }
+      for (let y = 0; y < h; y++) { trySeed(0, y); trySeed(w - 1, y); }
+
+      while (head < tail) {
+        const p = queue[head++];
+        d[p * 4 + 3] = 0;
+        const x = p % w, y = (p - x) / w;
+        if (x > 0) trySeed(x - 1, y);
+        if (x < w - 1) trySeed(x + 1, y);
+        if (y > 0) trySeed(x, y - 1);
+        if (y < h - 1) trySeed(x, y + 1);
+      }
+
+      // 2. Optional: Remove enclosed pure background holes (e.g. between legs/arms)
+      if (removeInner) {
+        const strictSq = Math.max(25, (tol * 0.65) * (tol * 0.65) * 3);
+        for (let i = 0; i < w * h; i++) {
+          const idx = i * 4;
+          if (d[idx + 3] === 0) continue;
+          const dr = d[idx] - tr, dg = d[idx + 1] - tg, db = d[idx + 2] - tb;
+          if (dr * dr + dg * dg + db * db <= strictSq) {
+            d[idx + 3] = 0;
+          }
+        }
+      }
+
+      // 3. Anti-Halo Defringe (cleans pale semi-white edges touching transparency)
+      if (defringe > 0) {
+        const haloSq = (tol + 38) * (tol + 38) * 3;
+        for (let pass = 0; pass < defringe; pass++) {
+          const toClear = [];
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const p = y * w + x;
+              const idx = p * 4;
+              if (d[idx + 3] === 0) continue;
+              const touchesTrans =
+                d[(p - 1) * 4 + 3] === 0 || d[(p + 1) * 4 + 3] === 0 ||
+                d[(p - w) * 4 + 3] === 0 || d[(p + w) * 4 + 3] === 0;
+              if (touchesTrans) {
+                const dr = d[idx] - tr, dg = d[idx + 1] - tg, db = d[idx + 2] - tb;
+                if (dr * dr + dg * dg + db * db <= haloSq) {
+                  toClear.push(idx);
+                }
+              }
+            }
+          }
+          for (const idx of toClear) d[idx + 3] = 0;
+        }
+      }
+
+      g.putImageData(imgData, 0, 0);
+      return out;
+    }
+
+    function detectAutoBoxes(cleanCanvas) {
+      const w = cleanCanvas.width, h = cleanCanvas.height;
+      const d = cleanCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const visited = new Uint8Array(w * h);
+      const q = new Int32Array(w * h);
+      const comps = [];
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const p0 = y * w + x;
+          if (visited[p0] || d[p0 * 4 + 3] < 25) continue;
+          let head = 0, tail = 0;
+          visited[p0] = 1;
+          q[tail++] = p0;
+          let minX = x, maxX = x, minY = y, maxY = y, area = 0;
+
+          while (head < tail) {
+            const p = q[head++];
+            area++;
+            const cx = p % w, cy = (p - cx) / w;
+            if (cx < minX) minX = cx;
+            if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy;
+            if (cy > maxY) maxY = cy;
+
+            const nbrs = [
+              cx > 0 ? p - 1 : -1,
+              cx < w - 1 ? p + 1 : -1,
+              cy > 0 ? p - w : -1,
+              cy < h - 1 ? p + w : -1
+            ];
+            for (const np of nbrs) {
+              if (np >= 0 && !visited[np] && d[np * 4 + 3] >= 25) {
+                visited[np] = 1;
+                q[tail++] = np;
+              }
+            }
+          }
+          if (area >= 12) {
+            comps.push({ x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, area });
+          }
+        }
+      }
+
+      if (!comps.length) return [];
+
+      // Identify main bodies (area >= 12% of largest component)
+      comps.sort((a, b) => b.area - a.area);
+      const maxArea = comps[0].area;
+      const bodies = comps.filter(c => c.area >= maxArea * 0.12).map(c => ({ ...c }));
+      const fragments = comps.filter(c => c.area < maxArea * 0.12);
+
+      // Attach floating sparks/weapons/dust to closest main body
+      for (const f of fragments) {
+        const fx = f.x + f.w / 2, fy = f.y + f.h / 2;
+        let best = bodies[0], bestDist = Infinity;
+        for (const b of bodies) {
+          const bx = b.x + b.w / 2, by = b.y + b.h / 2;
+          const dist = Math.hypot(fx - bx, fy - by);
+          if (dist < bestDist) { bestDist = dist; best = b; }
+        }
+        if (bestDist < Math.max(best.w, best.h) * 1.4) {
+          const nx = Math.min(best.x, f.x);
+          const ny = Math.min(best.y, f.y);
+          const nx2 = Math.max(best.x + best.w, f.x + f.w);
+          const ny2 = Math.max(best.y + best.h, f.y + f.h);
+          best.x = nx; best.y = ny; best.w = nx2 - nx; best.h = ny2 - ny;
+        }
+      }
+
+      // Sort reading order: top-to-bottom rows, then left-to-right
+      const avgH = bodies.reduce((s, b) => s + b.h, 0) / bodies.length;
+      bodies.sort((a, b) => {
+        if (Math.abs(a.y - b.y) > avgH * 0.55) return a.y - b.y;
+        return a.x - b.x;
+      });
+      return bodies;
+    }
+
+    function detectGridBoxes(cleanCanvas) {
+      const cols = Math.max(1, parseInt($('inpGridCols').value, 10) || 4);
+      const rows = Math.max(1, parseInt($('inpGridRows').value, 10) || 1);
+      const cw = cleanCanvas.width / cols;
+      const ch = cleanCanvas.height / rows;
+      const boxes = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          boxes.push({
+            x: Math.floor(c * cw),
+            y: Math.floor(r * ch),
+            w: Math.floor(cw),
+            h: Math.floor(ch)
+          });
+        }
+      }
+      return boxes;
+    }
+
+    function applyPostProcess(frameCanvas) {
+      const w = frameCanvas.width, h = frameCanvas.height;
+      const g = frameCanvas.getContext('2d');
+      const paletteN = parseInt($('selPalette').value, 10);
+      const addOutline = $('chkOutline').checked;
+
+      if (paletteN > 0) {
+        const img = g.getImageData(0, 0, w, h);
+        const d = img.data;
+        const levels = paletteN === 16 ? 4 : paletteN === 32 ? 6 : 8;
+        const step = 255 / (levels - 1);
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 20) { d[i + 3] = 0; continue; }
+          d[i] = Math.round(Math.round(d[i] / step) * step);
+          d[i + 1] = Math.round(Math.round(d[i + 1] / step) * step);
+          d[i + 2] = Math.round(Math.round(d[i + 2] / step) * step);
+          d[i + 3] = 255;
+        }
+        g.putImageData(img, 0, 0);
+      }
+
+      if (addOutline) {
+        const img = g.getImageData(0, 0, w, h);
+        const d = img.data;
+        const outPts = [];
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const p = y * w + x;
+            if (d[p * 4 + 3] > 20) continue;
+            if (
+              d[(p - 1) * 4 + 3] > 100 || d[(p + 1) * 4 + 3] > 100 ||
+              d[(p - w) * 4 + 3] > 100 || d[(p + w) * 4 + 3] > 100
+            ) {
+              outPts.push(p * 4);
+            }
+          }
+        }
+        for (const idx of outPts) {
+          d[idx] = 10; d[idx + 1] = 12; d[idx + 2] = 22; d[idx + 3] = 255;
+        }
+        g.putImageData(img, 0, 0);
+      }
+      return frameCanvas;
+    }
+
+    function processPipeline() {
+      if (!State.sourceImg) return;
+
+      // Copy source to temp canvas
+      const src = createCanvas(State.sourceImg.width, State.sourceImg.height);
+      src.getContext('2d').drawImage(State.sourceImg, 0, 0);
+
+      State.cleanCanvas = removeBackground(src);
+      State.boxes = State.sliceMode === 'auto'
+        ? detectAutoBoxes(State.cleanCanvas)
+        : detectGridBoxes(State.cleanCanvas);
+
+      // Extract & align frames
+      const cell = parseInt($('selCellSize').value, 10);
+      const align = $('selAlign').value;
+      const nearest = $('chkPixelScale').checked;
+      const flipH = $('chkFlipH').checked;
+
+      // Compute uniform scale across all frames so character never shrinks/grows between frames
+      const maxDim = Math.max(1, ...State.boxes.map(b => Math.max(b.w, b.h)));
+      const pad = Math.round(cell * 0.08);
+      const scale = (cell - pad * 2) / maxDim;
+
+      State.frames = State.boxes.map((b) => {
+        const fc = createCanvas(cell, cell);
+        const fg = fc.getContext('2d');
+        fg.imageSmoothingEnabled = !nearest;
+
+        const dw = Math.max(1, Math.round(b.w * scale));
+        const dh = Math.max(1, Math.round(b.h * scale));
+        const dx = Math.round((cell - dw) / 2);
+        const dy = align === 'ground' ? (cell - pad - dh) : Math.round((cell - dh) / 2);
+
+        fg.save();
+        if (flipH) {
+          fg.translate(cell, 0);
+          fg.scale(-1, 1);
+        }
+        fg.drawImage(State.cleanCanvas, b.x, b.y, b.w, b.h, dx, dy, dw, dh);
+        fg.restore();
+
+        applyPostProcess(fc);
+        return { canvas: fc, dx: 0, dy: 0 };
+      });
+
+      State.selectedFrame = Math.min(State.selectedFrame, Math.max(0, State.frames.length - 1));
+      renderSourceOverlay();
+      renderFilmstrip();
+      renderPreviewFrame();
+    }
+
+    function renderSourceOverlay() {
+      if (!State.cleanCanvas) return;
+      const sc = $('sourceCanvas');
+      sc.width = State.cleanCanvas.width;
+      sc.height = State.cleanCanvas.height;
+      const g = sc.getContext('2d');
+      g.clearRect(0, 0, sc.width, sc.height);
+      g.drawImage(State.cleanCanvas, 0, 0);
+
+      // Draw slicing bounding boxes
+      g.lineWidth = Math.max(2, Math.round(sc.width / 420));
+      State.boxes.forEach((b, i) => {
+        const isSel = i === State.selectedFrame;
+        g.strokeStyle = isSel ? '#ffb547' : '#39e6ff';
+        g.strokeRect(b.x, b.y, b.w, b.h);
+        g.fillStyle = isSel ? '#ffb547' : '#39e6ff';
+        const fontSize = Math.max(14, Math.round(sc.width / 55));
+        g.font = `bold ${fontSize}px JetBrains Mono, monospace`;
+        g.fillText(`#${i + 1}`, b.x + 4, Math.max(fontSize, b.y + fontSize));
+      });
+    }
+
+    /* =========================================================================
+       7. FILMSTRIP & LIVE ANIMATION PREVIEWER
+    ========================================================================= */
+    function renderFilmstrip() {
+      const strip = $('filmstrip');
+      $('lblTotalFrames').textContent = State.frames.length;
+      strip.innerHTML = '';
+
+      if (!State.frames.length) {
+        strip.innerHTML = '<div class="text-xs text-slate-500 mx-auto">لا توجد فريمات مستخرجة بعد</div>';
+        return;
+      }
+
+      State.frames.forEach((f, idx) => {
+        const wrap = document.createElement('button');
+        wrap.type = 'button';
+        wrap.className = `frame-thumb shrink-0 w-20 h-24 rounded-xl checkerboard border-2 ${idx === State.selectedFrame ? 'active' : 'border-white/15'} flex flex-col items-center justify-between p-1.5 relative overflow-hidden`;
+
+        const thumb = createCanvas(64, 64);
+        thumb.className = 'w-16 h-16 pixelated object-contain';
+        const tg = thumb.getContext('2d');
+        tg.imageSmoothingEnabled = false;
+        tg.drawImage(f.canvas, f.dx, f.dy, f.canvas.width, f.canvas.height, 0, 0, 64, 64);
+
+        const badge = document.createElement('span');
+        badge.className = 'text-[10px] font-mono-tech bg-black/75 px-1.5 rounded text-cyan-300';
+        badge.textContent = `#${idx + 1}`;
+
+        wrap.append(thumb, badge);
+        wrap.onclick = () => {
+          State.selectedFrame = idx;
+          State.playing = false;
+          syncPlayBtn();
+          renderFilmstrip();
+          renderSourceOverlay();
+          renderPreviewFrame();
+        };
+        strip.appendChild(wrap);
+      });
+    }
+
+    function renderPreviewFrame() {
+      const pc = $('previewCanvas');
+      const badge = $('previewFrameBadge');
+      if (!State.frames.length) {
+        pc.width = 128; pc.height = 128;
+        badge.textContent = '0 / 0';
+        return;
+      }
+
+      const f = State.frames[State.selectedFrame] || State.frames[0];
+      const cell = f.canvas.width;
+      const dispSize = Math.round(cell * State.zoom);
+      pc.width = dispSize;
+      pc.height = dispSize;
+      const g = pc.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, dispSize, dispSize);
+
+      // Onion skin of previous frame
+      if (State.onionSkin && State.frames.length > 1) {
+        const prevIdx = (State.selectedFrame - 1 + State.frames.length) % State.frames.length;
+        const pf = State.frames[prevIdx];
+        g.save();
+        g.globalAlpha = 0.28;
+        g.drawImage(pf.canvas, pf.dx * State.zoom, pf.dy * State.zoom, dispSize, dispSize);
+        g.restore();
+      }
+
+      g.drawImage(f.canvas, f.dx * State.zoom, f.dy * State.zoom, dispSize, dispSize);
+      badge.textContent = `${State.selectedFrame + 1} / ${State.frames.length}`;
+    }
+
+    function syncPlayBtn() {
+      $('btnPlayPause').textContent = State.playing ? '⏸ إيقاف' : '▶ تشغيل';
+    }
+
+    // Animation loop
+    let lastAnimTs = 0;
+    function animLoop(ts) {
+      if (State.playing && State.frames.length > 1) {
+        const interval = 1000 / State.fps;
+        if (ts - lastAnimTs >= interval) {
+          lastAnimTs = ts;
+          if (State.pingPong) {
+            State.selectedFrame += State.playDir;
+            if (State.selectedFrame >= State.frames.length - 1) {
+              State.selectedFrame = State.frames.length - 1;
+              State.playDir = -1;
+            } else if (State.selectedFrame <= 0) {
+              State.selectedFrame = 0;
+              State.playDir = 1;
+            }
+          } else {
+            State.selectedFrame = (State.selectedFrame + 1) % State.frames.length;
+          }
+          renderPreviewFrame();
+        }
+      }
+      requestAnimationFrame(animLoop);
+    }
+    requestAnimationFrame(animLoop);
+
+    /* =========================================================================
+       8. MINI PIXEL EDITOR (PENCIL, ERASER, MAGIC WAND, PICKER, UNDO/REDO)
+    ========================================================================= */
+    let peWorkCanvas = null;
+
+    function openPixelEditor() {
+      if (!State.frames.length) {
+        showToast('لا يوجد فريم لتعديله بعد', 'error');
+        return;
+      }
+      State.playing = false;
+      syncPlayBtn();
+
+      const f = State.frames[State.selectedFrame];
+      peWorkCanvas = createCanvas(f.canvas.width, f.canvas.height);
+      peWorkCanvas.getContext('2d').drawImage(f.canvas, f.dx, f.dy);
+
+      State.peUndo = [peWorkCanvas.getContext('2d').getImageData(0, 0, peWorkCanvas.width, peWorkCanvas.height)];
+      State.peRedo = [];
+
+      $('peFrameNum').textContent = `#${State.selectedFrame + 1}`;
+      $('pixelEditorModal').classList.remove('hidden');
+      $('pixelEditorModal').classList.add('flex');
+      renderPixelEditor();
+    }
+
+    function renderPixelEditor() {
+      const c = $('peCanvas');
+      const size = 360;
+      c.width = size; c.height = size;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, size, size);
+
+      if ($('peOnion').checked && State.frames.length > 1) {
+        const prevIdx = (State.selectedFrame - 1 + State.frames.length) % State.frames.length;
+        g.save();
+        g.globalAlpha = 0.25;
+        g.drawImage(State.frames[prevIdx].canvas, 0, 0, size, size);
+        g.restore();
+      }
+      g.drawImage(peWorkCanvas, 0, 0, size, size);
+    }
+
+    function peGetPixelCoords(e) {
+      const c = $('peCanvas');
+      const rect = c.getBoundingClientRect();
+      const x = Math.floor(((e.clientX - rect.left) / rect.width) * peWorkCanvas.width);
+      const y = Math.floor(((e.clientY - rect.top) / rect.height) * peWorkCanvas.height);
+      return {
+        x: Math.max(0, Math.min(peWorkCanvas.width - 1, x)),
+        y: Math.max(0, Math.min(peWorkCanvas.height - 1, y))
+      };
+    }
+
+    function peApplyTool(x, y) {
+      const g = peWorkCanvas.getContext('2d');
+      const brush = parseInt($('peBrush').value, 10);
+      const half = Math.floor(brush / 2);
+
+      if (State.peTool === 'pencil') {
+        g.fillStyle = $('peColor').value;
+        g.fillRect(x - half, y - half, brush, brush);
+      } else if (State.peTool === 'eraser') {
+        g.clearRect(x - half, y - half, brush, brush);
+      } else if (State.peTool === 'picker') {
+        const px = g.getImageData(x, y, 1, 1).data;
+        if (px[3] > 0) {
+          $('peColor').value = rgbToHex(px[0], px[1], px[2]);
+          showToast('تم التقاط اللون', 'info');
+        }
+      } else if (State.peTool === 'wand') {
+        // Flood-fill clicked region to transparent
+        const w = peWorkCanvas.width, h = peWorkCanvas.height;
+        const img = g.getImageData(0, 0, w, h);
+        const d = img.data;
+        const p0 = (y * w + x) * 4;
+        if (d[p0 + 3] === 0) return;
+        const sr = d[p0], sg = d[p0 + 1], sb = d[p0 + 2];
+        const visited = new Uint8Array(w * h);
+        const q = [y * w + x];
+        visited[y * w + x] = 1;
+        while (q.length) {
+          const p = q.pop();
+          d[p * 4 + 3] = 0;
+          const cx = p % w, cy = (p - cx) / w;
+          for (const [nx, ny] of [[cx - 1, cy], [cx + 1, cy], [cx, cy - 1], [cx, cy + 1]]) {
+            if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+            const np = ny * w + nx;
+            if (visited[np]) continue;
+            const idx = np * 4;
+            if (d[idx + 3] === 0) continue;
+            const dist = Math.hypot(d[idx] - sr, d[idx + 1] - sg, d[idx + 2] - sb);
+            if (dist <= 42) {
+              visited[np] = 1;
+              q.push(np);
+            }
+          }
+        }
+        g.putImageData(img, 0, 0);
+      }
+      renderPixelEditor();
+    }
+
+    /* =========================================================================
+       9. MULTI-ANIMATION PACKER & 1-CLICK EXPORTS (PNG, GODOT .TRES, JSON, ZIP)
+    ========================================================================= */
+    function bakeFrameCanvas(f) {
+      const c = createCanvas(f.canvas.width, f.canvas.height);
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.drawImage(f.canvas, f.dx, f.dy);
+      return c;
+    }
+
+    function getExportAnimations() {
+      if (State.pack.length > 0) return State.pack;
+      if (!State.frames.length) return [];
+      const name = ($('inpAnimName').value.trim() || 'animation').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return [{
+        name,
+        fps: State.fps,
+        cellSize: State.frames[0].canvas.width,
+        frames: State.frames.map(bakeFrameCanvas)
+      }];
+    }
+
+    function buildMasterSheet() {
+      const anims = getExportAnimations();
+      if (!anims.length) return null;
+      const cell = Math.max(...anims.map(a => a.cellSize));
+      const maxCols = Math.max(...anims.map(a => a.frames.length));
+      const rows = anims.length;
+
+      const master = createCanvas(maxCols * cell, rows * cell);
+      const g = master.getContext('2d');
+      g.imageSmoothingEnabled = false;
+
+      const manifest = {
+        generator: 'SpriteForge Studio',
+        cell_size: cell,
+        sheet_width: master.width,
+        sheet_height: master.height,
+        animations: {}
+      };
+
+      anims.forEach((a, r) => {
+        manifest.animations[a.name] = {
+          row: r,
+          fps: a.fps,
+          frame_count: a.frames.length,
+          frames: []
+        };
+        a.frames.forEach((fc, c) => {
+          const x = c * cell, y = r * cell;
+          const off = Math.round((cell - fc.width) / 2);
+          g.drawImage(fc, x + off, y + off);
+          manifest.animations[a.name].frames.push({ index: c, x, y, w: cell, h: cell });
+        });
+      });
+
+      return { master, manifest, anims };
+    }
+
+    function buildGodotTres(manifest, pngFilename = 'master_sheet.png') {
+      const lines = [];
+      let totalFrames = 0;
+      for (const a of Object.values(manifest.animations)) totalFrames += a.frames.length;
+
+      lines.push(`[gd_resource type="SpriteFrames" load_steps=${totalFrames + 2} format=3]`);
+      lines.push('');
+      lines.push(`[ext_resource type="Texture2D" path="res://${pngFilename}" id="1_sheet"]`);
+      lines.push('');
+
+      let subIdx = 1;
+      const animSubMap = {};
+      for (const [name, a] of Object.entries(manifest.animations)) {
+        animSubMap[name] = [];
+        for (const f of a.frames) {
+          const subId = `AtlasTexture_${subIdx++}`;
+          animSubMap[name].push(subId);
+          lines.push(`[sub_resource type="AtlasTexture" id="${subId}"]`);
+          lines.push(`atlas = ExtResource("1_sheet")`);
+          lines.push(`region = Rect2(${f.x}, ${f.y}, ${f.w}, ${f.h})`);
+          lines.push('');
+        }
+      }
+
+      lines.push('[resource]');
+      lines.push('animations = [');
+      const animEntries = Object.entries(manifest.animations);
+      animEntries.forEach(([name, a], idx) => {
+        const frameObjs = animSubMap[name].map(id => `{"duration": 1.0, "texture": SubResource("${id}")}`).join(', ');
+        const comma = idx < animEntries.length - 1 ? ',' : '';
+        lines.push(`  {"frames": [${frameObjs}], "loop": true, "name": &"${name}", "speed": ${a.fps.toFixed(1)}}${comma}`);
+      });
+      lines.push(']');
+      return lines.join('\n');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function canvasToUint8Png(canvas) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+          blob.arrayBuffer().then(buf => resolve(new Uint8Array(buf)));
+        }, 'image/png');
+      });
+    }
+
+    // Pure-JS STORE ZIP Builder with CRC32
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipBlob(files) {
+      // files: [{name: string, data: Uint8Array}]
+      const enc = new TextEncoder();
+      const locals = [];
+      const centrals = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const crc = crc32(f.data);
+        const size = f.data.length;
+
+        // Local file header (30 bytes + name)
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true); // STORE
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+
+        locals.push(lh, f.data);
+
+        // Central directory header (46 bytes + name)
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        centrals.push(ch);
+
+        offset += lh.length + size;
+      }
+
+      const cdSize = centrals.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...locals, ...centrals, eocd], { type: 'application/zip' });
+    }
+
+    function renderPackList() {
+      $('packCountBadge').textContent = `${State.pack.length} ANIMS`;
+      const list = $('packList');
+      if (!State.pack.length) {
+        list.innerHTML = '<div class="text-slate-500 text-center py-3 border border-dashed border-white/10 rounded-xl">أضف الحركات هنا لتجميعها في Master Sprite Sheet واحد أو صدّر الحركة الحالية مباشرة</div>';
+        return;
+      }
+      list.innerHTML = '';
+      State.pack.forEach((a, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-[#070a14] border border-white/10 rounded-lg px-2.5 py-1.5';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="font-mono-tech text-cyan-300 font-bold">${a.name}</span>
+            <span class="text-[10px] text-slate-400 font-mono-tech">${a.frames.length}f • ${a.cellSize}px • ${a.fps}fps</span>
+          </div>
+          <button type="button" class="text-rose-400 hover:text-rose-300 text-xs">✕</button>
+        `;
+        row.querySelector('button').onclick = () => {
+          State.pack.splice(i, 1);
+          renderPackList();
+        };
+        list.appendChild(row);
+      });
+    }
+
+    /* =========================================================================
+       10. EVENT BINDINGS
+    ========================================================================= */
+    // Prompt & Generator controls
+    ['inpUserPrompt', 'selStyle', 'selFacing'].forEach(id => {
+      $(id).addEventListener('input', () => syncPromptBox(false));
+    });
+    $('selAnimPreset').addEventListener('change', (e) => {
+      const opt = e.target.selectedOptions[0];
+      const n = parseInt(opt.dataset.frames, 10) || 4;
+      State.frameCount = n;
+      $('inpAnimName').value = e.target.value;
+      document.querySelectorAll('.fc-btn').forEach(b => {
+        const active = parseInt(b.dataset.n, 10) === n;
+        b.classList.toggle('border-cyan-400', active);
+        b.classList.toggle('bg-cyan-500/20', active);
+        b.classList.toggle('text-cyan-200', active);
+      });
+      syncPromptBox(false);
+    });
+    document.querySelectorAll('.fc-btn').forEach(btn => {
+      btn.onclick = () => {
+        State.frameCount = parseInt(btn.dataset.n, 10);
+        document.querySelectorAll('.fc-btn').forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('border-cyan-400', active);
+          b.classList.toggle('bg-cyan-500/20', active);
+          b.classList.toggle('text-cyan-200', active);
+        });
+        syncPromptBox(false);
+      };
+    });
+    $('txtEngineeredPrompt').addEventListener('input', () => { State.customPromptEdited = true; });
+    $('btnResetPrompt').onclick = () => { State.customPromptEdited = false; syncPromptBox(true); showToast('تمت إعادة بناء البرومبت'); };
+    $('btnTogglePrompt').onclick = () => {
+      const box = $('promptEngineerBox');
+      box.classList.toggle('hidden');
+      $('promptChevron').textContent = box.classList.contains('hidden') ? '▼' : '▲';
+    };
+    $('btnCopyPrompt').onclick = () => {
+      const text = $('txtEngineeredPrompt').value;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('تم نسخ البرومبت!', 'success'); }
+      catch { showToast('تعذر النسخ', 'error'); }
+      ta.remove();
+    };
+    $('btnGenerateAI').onclick = generateWithGemini;
+
+    // Reference image upload
+    function handleRefFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        State.refImageMime = file.type || 'image/png';
+        State.refImageBase64 = dataUrl.split(',')[1];
+        $('refPreviewImg').src = dataUrl;
+        $('refPreviewImg').classList.remove('hidden');
+        $('refPlaceholder').classList.add('hidden');
+        $('btnClearRef').classList.remove('hidden');
+        syncPromptBox(false);
+        showToast('تم إرفاق الصورة المرجعية لتثبيت شكل الشخصية', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+    $('refDropZone').onclick = () => $('fileRefImg').click();
+    $('fileRefImg').onchange = (e) => handleRefFile(e.target.files[0]);
+    $('refDropZone').ondragover = (e) => { e.preventDefault(); $('refDropZone').classList.add('border-cyan-400'); };
+    $('refDropZone').ondragleave = () => $('refDropZone').classList.remove('border-cyan-400');
+    $('refDropZone').ondrop = (e) => { e.preventDefault(); $('refDropZone').classList.remove('border-cyan-400'); handleRefFile(e.dataTransfer.files[0]); };
+    $('btnClearRef').onclick = () => {
+      State.refImageBase64 = null;
+      $('refPreviewImg').classList.add('hidden');
+      $('refPlaceholder').classList.remove('hidden');
+      $('btnClearRef').classList.add('hidden');
+      $('fileRefImg').value = '';
+      syncPromptBox(false);
+    };
+
+    // Import local sprite sheet + Demo + Paste (Ctrl+V)
+    $('btnLoadDemo').onclick = generateDemoSpriteSheet;
+    $('fileImportSheet').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadSourceFromUrl(reader.result).then(() => showToast('تم استيراد الصورة وتقطيعها!', 'success'));
+      reader.readAsDataURL(file);
+    };
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          const reader = new FileReader();
+          reader.onload = () => loadSourceFromUrl(reader.result).then(() => showToast('تم لصق الصورة من الحافظة (Ctrl+V)!', 'success'));
+          reader.readAsDataURL(file);
+          break;
+        }
+      }
+    });
+
+    // Slicer & BG removal controls
+    $('rngTol').oninput = (e) => { $('lblTol').textContent = e.target.value; processPipeline(); };
+    $('rngDefringe').oninput = (e) => { $('lblDefringe').textContent = `${e.target.value}px`; processPipeline(); };
+    ['inpBgColor', 'chkInnerHoles', 'selCellSize', 'selAlign', 'chkPixelScale', 'chkOutline', 'chkFlipH', 'selPalette', 'inpGridCols', 'inpGridRows'].forEach(id => {
+      $(id).addEventListener('change', processPipeline);
+    });
+    $('btnReprocess').onclick = processPipeline;
+
+    $('btnModeAuto').onclick = () => {
+      State.sliceMode = 'auto';
+      $('btnModeAuto').className = 'flex-1 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 border border-cyan-400 text-cyan-200';
+      $('btnModeGrid').className = 'flex-1 py-1 rounded-lg text-[11px] font-bold btn-ghost';
+      $('gridControls').classList.add('hidden');
+      $('gridControls').classList.remove('grid');
+      processPipeline();
+    };
+    $('btnModeGrid').onclick = () => {
+      State.sliceMode = 'grid';
+      $('btnModeGrid').className = 'flex-1 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 border border-cyan-400 text-cyan-200';
+      $('btnModeAuto').className = 'flex-1 py-1 rounded-lg text-[11px] font-bold btn-ghost';
+      $('gridControls').classList.remove('hidden');
+      $('gridControls').classList.add('grid');
+      processPipeline();
+    };
+
+    // Eyedropper on source canvas
+    $('btnEyedropBg').onclick = () => {
+      State.eyedropperActive = !State.eyedropperActive;
+      $('btnEyedropBg').classList.toggle('border-amber-400', State.eyedropperActive);
+      $('btnEyedropBg').classList.toggle('text-amber-300', State.eyedropperActive);
+      if (State.eyedropperActive) showToast('اضغط على لون الخلفية فوق الصورة لإزالته');
+    };
+    $('sourceCanvas').onclick = (e) => {
+      if (!State.eyedropperActive || !State.sourceImg) return;
+      const sc = $('sourceCanvas');
+      const rect = sc.getBoundingClientRect();
+      const x = Math.floor(((e.clientX - rect.left) / rect.width) * State.sourceImg.width);
+      const y = Math.floor(((e.clientY - rect.top) / rect.height) * State.sourceImg.height);
+      const tmp = createCanvas(State.sourceImg.width, State.sourceImg.height);
+      tmp.getContext('2d').drawImage(State.sourceImg, 0, 0);
+      const px = tmp.getContext('2d').getImageData(x, y, 1, 1).data;
+      $('inpBgColor').value = rgbToHex(px[0], px[1], px[2]);
+      State.eyedropperActive = false;
+      $('btnEyedropBg').classList.remove('border-amber-400', 'text-amber-300');
+      processPipeline();
+      showToast('تم تحديث لون الخلفية وإزالتها!', 'success');
+    };
+
+    // Preview & Filmstrip controls
+    document.querySelectorAll('.bg-sw').forEach(b => {
+      b.onclick = () => {
+        const st = $('previewStage');
+        st.classList.remove('dungeon-bg', 'checkerboard', 'bg-black', 'bg-white');
+        if (b.dataset.bg === 'dungeon') st.classList.add('dungeon-bg');
+        else if (b.dataset.bg === 'checker') st.classList.add('checkerboard');
+        else if (b.dataset.bg === 'black') st.classList.add('bg-black');
+        else st.classList.add('bg-white');
+        document.querySelectorAll('.bg-sw').forEach(x => x.classList.remove('border-cyan-400'));
+        b.classList.add('border-cyan-400');
+      };
+    });
+
+    $('btnPlayPause').onclick = () => { State.playing = !State.playing; syncPlayBtn(); };
+    $('btnPrevFrame').onclick = () => {
+      if (!State.frames.length) return;
+      State.playing = false; syncPlayBtn();
+      State.selectedFrame = (State.selectedFrame - 1 + State.frames.length) % State.frames.length;
+      renderFilmstrip(); renderSourceOverlay(); renderPreviewFrame();
+    };
+    $('btnNextFrame').onclick = () => {
+      if (!State.frames.length) return;
+      State.playing = false; syncPlayBtn();
+      State.selectedFrame = (State.selectedFrame + 1) % State.frames.length;
+      renderFilmstrip(); renderSourceOverlay(); renderPreviewFrame();
+    };
+    $('btnPingPong').onclick = () => {
+      State.pingPong = !State.pingPong;
+      $('btnPingPong').textContent = State.pingPong ? '⇄ Ping-Pong' : '🔁 Loop';
+    };
+    $('btnOnion').onclick = () => {
+      State.onionSkin = !State.onionSkin;
+      $('btnOnion').classList.toggle('border-cyan-400', State.onionSkin);
+      renderPreviewFrame();
+    };
+    $('rngFps').oninput = (e) => { State.fps = parseInt(e.target.value, 10); $('lblFps').textContent = State.fps; };
+    $('rngZoom').oninput = (e) => { State.zoom = parseFloat(e.target.value); $('lblZoom').textContent = `${State.zoom}x`; renderPreviewFrame(); };
+
+    // Nudge & Reorder frames
+    document.querySelectorAll('.nudge-btn').forEach(b => {
+      b.onclick = () => {
+        const f = State.frames[State.selectedFrame];
+        if (!f) return;
+        f.dx += parseInt(b.dataset.dx, 10);
+        f.dy += parseInt(b.dataset.dy, 10);
+        renderFilmstrip();
+        renderPreviewFrame();
+      };
+    });
+    $('btnMoveFrameLeft').onclick = () => {
+      const i = State.selectedFrame;
+      if (i <= 0) return;
+      [State.frames[i - 1], State.frames[i]] = [State.frames[i], State.frames[i - 1]];
+      State.selectedFrame = i - 1;
+      renderFilmstrip(); renderPreviewFrame();
+    };
+    $('btnMoveFrameRight').onclick = () => {
+      const i = State.selectedFrame;
+      if (i >= State.frames.length - 1) return;
+      [State.frames[i + 1], State.frames[i]] = [State.frames[i], State.frames[i + 1]];
+      State.selectedFrame = i + 1;
+      renderFilmstrip(); renderPreviewFrame();
+    };
+    $('btnDupFrame').onclick = () => {
+      const f = State.frames[State.selectedFrame];
+      if (!f) return;
+      const copy = createCanvas(f.canvas.width, f.canvas.height);
+      copy.getContext('2d').drawImage(f.canvas, 0, 0);
+      State.frames.splice(State.selectedFrame + 1, 0, { canvas: copy, dx: f.dx, dy: f.dy });
+      State.selectedFrame++;
+      renderFilmstrip(); renderPreviewFrame();
+    };
+    $('btnDelFrame').onclick = () => {
+      if (State.frames.length <= 1) return;
+      State.frames.splice(State.selectedFrame, 1);
+      State.selectedFrame = Math.min(State.selectedFrame, State.frames.length - 1);
+      renderFilmstrip(); renderPreviewFrame();
+    };
+
+    // Pixel Editor events
+    $('btnOpenPixelEditor').onclick = openPixelEditor;
+    $('btnPeClose').onclick = () => { $('pixelEditorModal').classList.add('hidden'); $('pixelEditorModal').classList.remove('flex'); };
+    $('btnPeSave').onclick = () => {
+      const f = State.frames[State.selectedFrame];
+      f.canvas = peWorkCanvas;
+      f.dx = 0; f.dy = 0;
+      $('pixelEditorModal').classList.add('hidden');
+      $('pixelEditorModal').classList.remove('flex');
+      renderFilmstrip(); renderPreviewFrame();
+      showToast('تم حفظ تعديلات الفريم!', 'success');
+    };
+    document.querySelectorAll('.pe-tool').forEach(b => {
+      b.onclick = () => {
+        State.peTool = b.dataset.tool;
+        document.querySelectorAll('.pe-tool').forEach(x => {
+          const active = x === b;
+          x.classList.toggle('border-cyan-400', active);
+          x.classList.toggle('bg-cyan-500/20', active);
+          x.classList.toggle('text-cyan-200', active);
+        });
+      };
+    });
+    $('peOnion').onchange = renderPixelEditor;
+    $('peCanvas').onpointerdown = (e) => {
+      State.peDrawing = true;
+      const { x, y } = peGetPixelCoords(e);
+      peApplyTool(x, y);
+    };
+    $('peCanvas').onpointermove = (e) => {
+      if (!State.peDrawing || State.peTool === 'wand' || State.peTool === 'picker') return;
+      const { x, y } = peGetPixelCoords(e);
+      peApplyTool(x, y);
+    };
+    window.addEventListener('pointerup', () => {
+      if (State.peDrawing && peWorkCanvas) {
+        State.peDrawing = false;
+        const snap = peWorkCanvas.getContext('2d').getImageData(0, 0, peWorkCanvas.width, peWorkCanvas.height);
+        State.peUndo.push(snap);
+        if (State.peUndo.length > 25) State.peUndo.shift();
+        State.peRedo = [];
+      }
+    });
+    $('btnPeUndo').onclick = () => {
+      if (State.peUndo.length <= 1) return;
+      State.peRedo.push(State.peUndo.pop());
+      peWorkCanvas.getContext('2d').putImageData(State.peUndo[State.peUndo.length - 1], 0, 0);
+      renderPixelEditor();
+    };
+    $('btnPeRedo').onclick = () => {
+      if (!State.peRedo.length) return;
+      const snap = State.peRedo.pop();
+      State.peUndo.push(snap);
+      peWorkCanvas.getContext('2d').putImageData(snap, 0, 0);
+      renderPixelEditor();
+    };
+
+    // Multi-Animation Packer & Exports
+    $('btnAddToPack').onclick = () => {
+      if (!State.frames.length) { showToast('لا توجد فريمات لإضافتها', 'error'); return; }
+      const name = ($('inpAnimName').value.trim() || `anim_${State.pack.length + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+      State.pack.push({
+        name,
+        fps: State.fps,
+        cellSize: State.frames[0].canvas.width,
+        frames: State.frames.map(bakeFrameCanvas)
+      });
+      renderPackList();
+      showToast(`تمت إضافة "${name}" إلى حزمة الشخصية!`, 'success');
+    };
+
+    $('btnExpPng').onclick = () => {
+      const built = buildMasterSheet();
+      if (!built) { showToast('لا توجد فريمات للتصدير', 'error'); return; }
+      built.master.toBlob(b => downloadBlob(b, 'spriteforge_master_sheet.png'), 'image/png');
+      showToast('تم تحميل Master Sprite Sheet PNG!', 'success');
+    };
+
+    $('btnExpGodot').onclick = () => {
+      const built = buildMasterSheet();
+      if (!built) { showToast('لا توجد فريمات للتصدير', 'error'); return; }
+      const tres = buildGodotTres(built.manifest, 'spriteforge_master_sheet.png');
+      downloadBlob(new Blob([tres], { type: 'text/plain;charset=utf-8' }), 'spriteforge_frames.tres');
+      showToast('تم تحميل ملف Godot 4 SpriteFrames (.tres)!', 'success');
+    };
+
+    $('btnExpJson').onclick = () => {
+      const built = buildMasterSheet();
+      if (!built) { showToast('لا توجد فريمات للتصدير', 'error'); return; }
+      downloadBlob(new Blob([JSON.stringify(built.manifest, null, 2)], { type: 'application/json' }), 'manifest.json');
+      showToast('تم تحميل manifest.json!', 'success');
+    };
+
+    $('btnExpZip').onclick = async () => {
+      const built = buildMasterSheet();
+      if (!built) { showToast('لا توجد فريمات للتصدير', 'error'); return; }
+      const enc = new TextEncoder();
+      const files = [];
+      files.push({ name: 'spriteforge_master_sheet.png', data: await canvasToUint8Png(built.master) });
+      files.push({ name: 'spriteforge_frames.tres', data: enc.encode(buildGodotTres(built.manifest, 'spriteforge_master_sheet.png')) });
+      files.push({ name: 'manifest.json', data: enc.encode(JSON.stringify(built.manifest, null, 2)) });
+
+      for (const a of built.anims) {
+        for (let i = 0; i < a.frames.length; i++) {
+          files.push({
+            name: `frames/${a.name}_${String(i + 1).padStart(2, '0')}.png`,
+            data: await canvasToUint8Png(a.frames[i])
+          });
+        }
+      }
+      const zipBlob = buildZipBlob(files);
+      downloadBlob(zipBlob, 'SpriteForge_Export_Pack.zip');
+      showToast('تم تحميل حزمة ZIP الكاملة بنجاح!', 'success');
+    };
+
+    // Settings Modal
+    $('btnOpenSettings').onclick = () => {
+      $('inpApiKey').value = localStorage.getItem('spriteforge_gemini_key') || '';
+      $('settingsModal').classList.remove('hidden');
+      $('settingsModal').classList.add('flex');
+    };
+    $('btnCloseSettings').onclick = () => {
+      $('settingsModal').classList.add('hidden');
+      $('settingsModal').classList.remove('flex');
+    };
+    $('btnSaveApiKey').onclick = () => {
+      localStorage.setItem('spriteforge_gemini_key', $('inpApiKey').value.trim());
+      $('settingsModal').classList.add('hidden');
+      $('settingsModal').classList.remove('flex');
+      showToast('تم حفظ مفتاح API محلياً', 'success');
+    };
+    $('btnClearApiKey').onclick = () => {
+      localStorage.removeItem('spriteforge_gemini_key');
+      $('inpApiKey').value = '';
+      showToast('تم مسح المفتاح');
+    };
+
+    // Keyboard shortcuts (Space to play/pause)
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        State.playing = !State.playing;
+        syncPlayBtn();
+      }
+    });
+
+    // Init
+    syncPromptBox(true);
+  })();
+  </script>
+</body>
+</html>
